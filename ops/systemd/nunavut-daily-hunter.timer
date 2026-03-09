@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Nunavut Daily Tender Hunter each morning
+
+[Timer]
+OnCalendar=*-*-* 06:30:00
+Persistent=true
+Unit=nunavut-daily-hunter.service
+
+[Install]
+WantedBy=timers.target

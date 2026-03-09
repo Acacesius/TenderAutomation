@@ -1,0 +1,13 @@
+[Unit]
+Description=Nunavut Daily Tender Hunter
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/hermesramco/tender-scraper
+ExecStart=%h/hermesramco/tender-scraper/run_daily_tender_hunter.sh --top 10 --detail-limit-open 40 --detail-limit-unawarded 20 --detail-limit-awarded 10
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=default.target

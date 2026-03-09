@@ -1,0 +1,42 @@
+{
+  "name": "tender_inspect_tender",
+  "version": "1.1",
+  "description": "Inspect one tender reference from SQLite and optionally generate a bid workspace summary.",
+  "inputs": {
+    "reference": "",
+    "include_bid_helper": true,
+    "allow_llm": false,
+    "llm_approved": false
+  },
+  "approval_gates": [
+    {
+      "id": "llm_mode",
+      "condition": "allow_llm == true",
+      "required": true,
+      "note": "Optional LLM mode requires explicit approval and OPENAI_API_KEY."
+    }
+  ],
+  "steps": [
+    {
+      "id": "detail",
+      "tool": "openclaw_tender_tools.get_tender_detail",
+      "args": {
+        "reference": "${inputs.reference}"
+      }
+    },
+    {
+      "id": "bid_summary",
+      "tool": "openclaw_tender_tools.generate_bid_workspace_summary",
+      "when": "inputs.include_bid_helper == true",
+      "args": {
+        "reference": "${inputs.reference}",
+        "allow_llm": "${inputs.allow_llm}",
+        "llm_approved": "${inputs.llm_approved}"
+      }
+    }
+  ],
+  "outputs": {
+    "detail": "${steps.detail.result}",
+    "bid_summary": "${steps.bid_summary.result}"
+  }
+}

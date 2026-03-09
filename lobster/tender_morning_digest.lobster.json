@@ -1,0 +1,90 @@
+{
+  "name": "tender_morning_digest",
+  "version": "1.1",
+  "description": "Local-first morning tender orchestration workflow for OpenClaw/Lobster.",
+  "inputs": {
+    "top": 10,
+    "detail_limit_open": 40,
+    "detail_limit_unawarded": 20,
+    "detail_limit_awarded": 10,
+    "with_bid_summaries": true,
+    "allow_llm_for_bid_summaries": false,
+    "llm_approved": false,
+    "send_email": false,
+    "email_approved": false,
+    "dry_run": false
+  },
+  "approval_gates": [
+    {
+      "id": "email_send",
+      "condition": "send_email == true",
+      "required": true,
+      "note": "Explicit operator approval required before SMTP send."
+    },
+    {
+      "id": "llm_bid_summaries",
+      "condition": "allow_llm_for_bid_summaries == true",
+      "required": true,
+      "note": "Explicit operator approval required before LLM-backed bid summaries."
+    }
+  ],
+  "steps": [
+    {
+      "id": "refresh_listings",
+      "tool": "openclaw_tender_tools.refresh_tender_index",
+      "args": {
+        "max_pages": 220,
+        "seed_home_only": false
+      }
+    },
+    {
+      "id": "harvest_open_details",
+      "tool": "openclaw_tender_tools.harvest_tender_details",
+      "args": {
+        "section": "open",
+        "limit": "${inputs.detail_limit_open}",
+        "headless": true
+      }
+    },
+    {
+      "id": "rank_open",
+      "tool": "openclaw_tender_tools.rank_open_tenders",
+      "args": {
+        "top_n": "${inputs.top}",
+        "include_no_text": true,
+        "persist_latest": true
+      }
+    },
+    {
+      "id": "select_top",
+      "tool": "openclaw_tender_tools.get_top_open_tenders",
+      "args": {
+        "top_n": "${inputs.top}",
+        "min_score": 0
+      }
+    },
+    {
+      "id": "daily_digest",
+      "tool": "openclaw_tender_tools.generate_daily_digest",
+      "args": {
+        "top": "${inputs.top}",
+        "detail_limit_open": 0,
+        "detail_limit_unawarded": 0,
+        "detail_limit_awarded": 0,
+        "with_bid_summaries": "${inputs.with_bid_summaries}",
+        "allow_llm_for_bid_summaries": "${inputs.allow_llm_for_bid_summaries}",
+        "llm_approved": "${inputs.llm_approved}",
+        "send_email": "${inputs.send_email}",
+        "email_approved": "${inputs.email_approved}",
+        "dry_run": "${inputs.dry_run}"
+      }
+    }
+  ],
+  "outputs": {
+    "refresh": "${steps.refresh_listings.result}",
+    "harvest": "${steps.harvest_open_details.result}",
+    "rank": "${steps.rank_open.result}",
+    "top": "${steps.select_top.result.rows}",
+    "digest": "${steps.daily_digest.result}"
+  }
+}

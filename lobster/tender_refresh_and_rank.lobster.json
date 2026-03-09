@@ -1,0 +1,52 @@
+{
+  "name": "tender_refresh_and_rank",
+  "version": "1.1",
+  "description": "Refresh index, harvest open details, rank open tenders, and inspect a selected reference.",
+  "inputs": {
+    "reference": "",
+    "max_pages": 220,
+    "detail_limit_open": 40,
+    "top": 15
+  },
+  "steps": [
+    {
+      "id": "refresh",
+      "tool": "openclaw_tender_tools.refresh_tender_index",
+      "args": {
+        "max_pages": "${inputs.max_pages}",
+        "seed_home_only": false
+      }
+    },
+    {
+      "id": "harvest_open",
+      "tool": "openclaw_tender_tools.harvest_tender_details",
+      "args": {
+        "section": "open",
+        "limit": "${inputs.detail_limit_open}",
+        "headless": true
+      }
+    },
+    {
+      "id": "rank",
+      "tool": "openclaw_tender_tools.rank_open_tenders",
+      "args": {
+        "top_n": "${inputs.top}",
+        "include_no_text": true,
+        "persist_latest": true
+      }
+    },
+    {
+      "id": "detail",
+      "tool": "openclaw_tender_tools.get_tender_detail",
+      "args": {
+        "reference": "${inputs.reference}"
+      }
+    }
+  ],
+  "outputs": {
+    "refresh": "${steps.refresh.result}",
+    "harvest": "${steps.harvest_open.result}",
+    "rank": "${steps.rank.result}",
+    "detail": "${steps.detail.result}"
+  }
+}

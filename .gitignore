@@ -1,0 +1,44 @@
+# Local env and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Streamlit / browser auth
+.streamlit/
+state/*.json
+playwright/.auth/
+
+# Runtime outputs
+logs/
+data/*
+!data/.gitkeep
+!data/README.md
+
+# Keep local SQLite databases out of git
+*.db
+*.sqlite
+*.sqlite3
+
+# Generated docs/reports/artifacts
+*.log
+*.tmp
+
+# Editor / OS junk
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
