@@ -43,7 +43,7 @@ Local-first Ubuntu project to crawl Nunavut tenders, index them in SQLite, harve
 
 ## Installation
 ```bash
-cd ~/hermesramco/tender-scraper
+cd ~/tender-scraper
 python3 -m venv .venv
 source .venv/bin/activate
 make setup
